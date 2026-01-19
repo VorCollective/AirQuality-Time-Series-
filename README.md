@@ -70,6 +70,6 @@ Primary focus: **city-wide daily PM2.5 forecasting** using statistical time seri
 → Weekly seasonality modeling significantly improves performance.
 
 ## Files in Repository
-ML2_WK3_Assgnmnt.ipynb      
-dataset.arff               
+Code: ML2_WK3_Assgnmnt.ipynb      
+**Dataset Link:** (https://www.openml.org/d/42933)             
 README.md                   
