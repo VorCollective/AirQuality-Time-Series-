@@ -1,75 +1,23 @@
-# Title: Air Quality Forecasting using Time Series Machine Learning Models
+# Beijing air-quality time-series analysis
 
-**Course:** Machine Learning 2 – Week 3 Assignment  
-**Dataset:** Beijing Multi-Site Air-Quality Data (2013–2017)  
-**Objective:** The objective of this project assignment is to develop a machine learning model that predicts future air quality levels based on historical air quality data and relevant environmental factors. Students will gain practical experience in time series analysis, feature engineering, model selection, and evaluation for air quality forecasting.
+This repository contains an executed notebook analyzing the Beijing Multi-Site Air-Quality dataset (2013–2017). It turns hourly station observations into daily station averages, then averages those values across stations to create a **city-wide daily PM2.5** series for the SARIMAX forecast. Other notebook sections explore hourly data and features; they are not predictors in this SARIMAX run.
 
-## Project Overview
+## Committed notebook run
 
-This project analyzes hourly air quality data from **12 monitoring stations** in Beijing (March 2013 – February 2017) to:
+The notebook compares ARIMA(5,1,0) with SARIMAX(1,1,1)(1,1,1,m), selecting among seasonal periods 7, 12, 24, and 30 by AIC. The saved run selects **period 30** (AIC 12,099.05). Its chronological test set is 2016-05-12 through 2017-02-28 (293 days), following 1,168 training days.
 
-- Clean and preprocess the multi-station time series
-- Aggregate to city-wide **daily average PM2.5**
-- Perform exploratory data analysis
-- Engineer time-based, cyclical, lagged, rolling, and domain-specific features
-- Build and compare univariate time series forecasting models (ARIMA and SARIMAX)
-- Evaluate performance with emphasis on seasonality capture and extreme pollution events
+| Model | MAE (µg/m³) | RMSE (µg/m³) | R² | MAPE |
+|---|---:|---:|---:|---:|
+| SARIMAX(1,1,1)(1,1,1,30) | 49.70 | 72.51 | -0.077 | 120.91% |
 
-Primary focus: **city-wide daily PM2.5 forecasting** using statistical time series methods.
+These are the **committed notebook output values**, not a fresh rerun. They do not support an improvement claim; the negative R² indicates worse performance than a test-set-mean prediction by that metric. MAPE is sensitive to low observed PM2.5. The figure below is the forecast plot saved in the notebook output; its plotted period and displayed MAE, RMSE, and R² correspond to this run. MAPE is reported in the table because the plot does not display it.
 
-## Dataset
+![Saved notebook forecast: period-30 SARIMAX, training and test comparison, and residuals](forecast-period-30.png)
 
-- **Source**: Kaggle – Beijing Multi-Site Air-Quality Data
-- **Time period**: 2013-03-01 to 2017-02-28
-- **Frequency**: Hourly
-- **Stations**: 12 (Aotizhongxin, Changping, Dingling, Dongsi, Guanyuan, Gucheng, Huairou, Nongzhanguan, Shunyi, Tiantan, Wanliu, Wanshouxigong)
-- **Variables**:
-  - Pollutants: PM2.5 (target), PM10, SO2, NO2, CO, O3
-  - Meteorology: TEMP, PRES, DEWP, RAIN, wd (wind direction), WSPM (wind speed)
-  - Time: year, month, day, hour
-- **Challenges**: Significant missing values (~10–30% in some columns), outliers, strong seasonality
+The forecast is a univariate long-horizon comparison and omits meteorological regressors. The tested seasonal periods and one chronological split do not establish out-of-sample generalizability or operational forecast skill. Re-running the notebook requires the dataset at the path expected by its loading cell and its Python dependencies; outputs shown here are the committed saved run.
 
-## Key Steps in the Notebook
+## Dataset and files
 
-1. **Data Loading & EDA**
-   - Load ARFF format → Pandas DataFrame
-   - Missing value analysis, data types, summary statistics
-
-2. **Preprocessing**
-   - Create proper datetime index
-   - Outlier detection (basic Z-score – mainly illustrative)
-   - Multi-level missing value imputation (station-wise forward-fill + median fallback)
-   - Daily aggregation (mean for most variables, mode for wind direction, sum for rain)
-
-3. **Feature Engineering** (for potential ML models)
-   - Time decomposition: hour, month, dayofweek, season, weekend, heating season
-   - Cyclical encoding: sin/cos for hour and month
-   - Pollution ratios & AQI categories
-   - Weather-derived features: cold days, dewpoint difference, calm wind, stagnation, rain indicators
-   - Lagged features (1–24 hours) and rolling statistics (24h mean/max)
-   - One-hot encoding of stations
-
-4. **Time Series Modeling** (main focus – city-wide daily PM2.5)
-   - Stationarity test (ADF)
-   - Train/test split: ~80/20 time-based
-   - ARIMA(5,1,0) baseline
-   - SARIMAX with weekly seasonality (best: (1,1,1)(1,1,1,7))
-   - Model selection via AIC across seasonal periods (7, 12, 24, 30)
-
-5. **Evaluation & Visualization**
-   - Metrics: MAE, RMSE, R², MAPE
-   - Plots: actual vs forecast, zoomed test period, residuals with confidence bands
-
-## Results Summary (Typical Values from Final Run)
-
-| Model                          | MAE (µg/m³) | RMSE (µg/m³) | R²   | MAPE (%) |
-|--------------------------------|-------------|--------------|------|----------|
-| ARIMA(5,1,0)                   | ~19–21      | ~27–29       | ~0.48–0.52 | ~48–52 |
-| SARIMAX(1,1,1)(1,1,1,7)        | **~15–16**  | **~21–23**   | **~0.67–0.71** | **~35–38** |
-
-→ Weekly seasonality modeling significantly improves performance.
-
-## Files in Repository
-Code: ML2_WK3_Assgnmnt.ipynb      
-**Dataset Link:** (https://www.openml.org/d/42933)             
-README.md                   
+- Dataset: [Beijing Multi-Site Air-Quality Data on OpenML](https://www.openml.org/d/42933), hourly observations from 12 Beijing stations, 2013-03-01 to 2017-02-28.
+- `ML2_WK3_Assgnmnt.ipynb`: data exploration, preprocessing, daily aggregation, feature engineering, time-series modeling, and saved outputs.
+- `forecast-period-30.png`: exported from the executed notebook's saved forecast output.
